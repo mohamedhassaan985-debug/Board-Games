@@ -1,18 +1,18 @@
 #pragma once
+
 #include "BoardGame_Framework.h"
 #include <array>
-#include <iostream>
-#include <limits>
+#include <deque>
 #include <memory>
 #include <optional>
 #include <string>
-#include <vector>
 #include <utility>
-#include<deque>
+#include <vector>
+
 class InfinityTicTacToeBorad : public bgf::Board<char> {
 private:
     static constexpr char BLANK = ' ';
-    std::deque<std::pair<int,int>> de;
+    std::deque<std::pair<int, int>> de;
 
 public:
     InfinityTicTacToeBorad();
@@ -21,7 +21,23 @@ public:
     bool is_win(const bgf::Player<char>& player) const override;
     bool is_lose(const bgf::Player<char>& player) const override;
     bool is_draw(const bgf::Player<char>& player) const override;
+    bool game_is_over(const bgf::Player<char>& player) const override;
+
+    std::unique_ptr<bgf::Board<char>> clone() const override;
     std::vector<bgf::Move<char>> get_valid_moves(char symbol) const override;
+};
+
+class InfinitySmartAI : public bgf::Player<char> {
+private:
+    static constexpr int MAX_DEPTH = 4;
+
+    char opponent_symbol() const;
+    int evaluate_board(const bgf::Board<char>& sim_board) const;
+    int minimax(bgf::Board<char>& sim_board, int depth, bool is_maximizing) const;
+
+public:
+    InfinitySmartAI(std::string name, char symbol);
+    std::optional<bgf::Move<char>> choose_move() override;
 };
 
 class InfinityTicTacToeConsoleUI : public bgf::ConsoleUI<char> {

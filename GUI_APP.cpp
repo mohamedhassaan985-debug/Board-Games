@@ -196,10 +196,15 @@ void StartSelectedGame(HWND hwnd) {
     } else if (modeIdx == 1) {
         p2 = std::make_shared<bgf::RandomPlayer<char>>("Random Bot", 'O');
     } else {
-        if (gameIdx == 0)
+        if (gameIdx == 0) {
             p2 = std::make_shared<XOMinimaxPlayer>("Smart AI", 'O');
-        else
+        } else if (gameIdx == 1) {
+            p2 = std::make_shared<MisereSmartAI>("Misere Smart AI", 'O');
+        } else if (gameIdx == 2) {
+            p2 = std::make_shared<InfinitySmartAI>("Infinity Smart AI", 'O');
+        } else {
             p2 = std::make_shared<bgf::RandomPlayer<char>>("Bot (Random)", 'O');
+        }
     }
 
     BuildGrid(hwnd, board->get_rows(), board->get_columns());
