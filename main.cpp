@@ -5,6 +5,7 @@
 #include <limits>
 #include <memory>
 #include"Infinity_Tic_Tac_Toe.h"
+#include"Diamond_Tic_Tac_Toe.h"
 void play_xo() {
     auto ui = std::make_shared<XOConsoleUI>();
     auto board = std::make_shared<XOBoard>();
@@ -30,6 +31,16 @@ void play_InfinityTicTacToe() {
     bgf::GameEngine<char> game(board, players, ui);
     game.run();
 }
+void play_DiamondTicTacToe(){
+
+ auto ui = std::make_shared<InfinityTicTacToeConsoleUI>();
+    auto board = std::make_shared<InfinityTicTacToeBorad>();
+    auto players = ui->setup_players();
+
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
+
 
 int main() {
     while (true) {
@@ -39,6 +50,7 @@ int main() {
                   << "1. Classic X-O (3x3)\n"
                   << "2. Misere Tic Tac Toe\n"
                   << "3. Infinity Tic Tac Toe\n"
+                  << "4. Daimond Tic Tac Toe\n"
                   << "0. Exit\n"
                   << "Choose a game: ";
 
@@ -59,8 +71,11 @@ int main() {
         case 2:
             play_MisereTicTacToe();
             break;
-            case 3:
+        case 3:
             play_InfinityTicTacToe();
+            break;
+        case 4:
+        play_DiamondTicTacToe();
             break;
         default:
             std::cout << "Invalid choice. Try again.\n";
