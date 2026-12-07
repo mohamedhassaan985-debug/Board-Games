@@ -1,5 +1,4 @@
 #include "Infinity_Tic_Tac_Toe.h"
-#include <algorithm>
 #include <iostream>
 #include <limits>
 
@@ -20,7 +19,7 @@ bool InfinityTicTacToeBorad::update_board(const bgf::Move<char>& move) {
     de.push_back({ x, y });
     ++n_moves;
 
-    if (n_moves % 6 == 0 && !de.empty()) {
+    if (n_moves > 6 && !de.empty()) {
         auto oldest = de.front();
         de.pop_front();
         board[oldest.first][oldest.second] = BLANK;
@@ -73,113 +72,6 @@ std::vector<bgf::Move<char>> InfinityTicTacToeBorad::get_valid_moves(char symbol
     return moves;
 }
 
-// ==================== InfinitySmartAI ====================
-
-InfinitySmartAI::InfinitySmartAI(std::string name, char symbol)
-    : bgf::Player<char>(std::move(name), symbol, bgf::PlayerType::AI) {
-}
-
-char InfinitySmartAI::opponent_symbol() const {
-    if (this->symbol == 'X') return 'O';
-    if (this->symbol == 'O') return 'X';
-    return (this->symbol == 'Y') ? 'X' : 'Y';
-}
-
-int InfinitySmartAI::evaluate_board(const bgf::Board<char>& sim_board) const {
-    const auto& grid = sim_board.get_board_matrix();
-    char ai_sym = this->symbol;
-    char opp_sym = opponent_symbol();
-
-    static const int lines[8][3][2] = {
-        {{0, 0}, {0, 1}, {0, 2}},
-        {{1, 0}, {1, 1}, {1, 2}},
-        {{2, 0}, {2, 1}, {2, 2}},
-        {{0, 0}, {1, 0}, {2, 0}},
-        {{0, 1}, {1, 1}, {2, 1}},
-        {{0, 2}, {1, 2}, {2, 2}},
-        {{0, 0}, {1, 1}, {2, 2}},
-        {{0, 2}, {1, 1}, {2, 0}}
-    };
-
-    int score = 0;
-    for (const auto& line : lines) {
-        int ai_count = 0;
-        int opp_count = 0;
-
-        for (int k = 0; k < 3; ++k) {
-            char c = grid[line[k][0]][line[k][1]];
-            if (c == ai_sym) ++ai_count;
-            else if (c == opp_sym) ++opp_count;
-        }
-
-        if (ai_count == 3) score += 1000;
-        else if (opp_count == 3) score -= 1000;
-        else if (opp_count == 0 && ai_count == 2) score += 15;
-        else if (ai_count == 0 && opp_count == 2) score -= 20;
-        else if (opp_count == 0 && ai_count == 1) score += 3;
-        else if (ai_count == 0 && opp_count == 1) score -= 3;
-    }
-
-    if (grid[1][1] == ai_sym) score += 5;
-    else if (grid[1][1] == opp_sym) score -= 5;
-
-    return score;
-}
-
-int InfinitySmartAI::minimax(bgf::Board<char>& sim_board, int depth, bool is_maximizing) const {
-    bgf::Player<char> self_probe("AI", this->symbol, bgf::PlayerType::AI);
-    bgf::Player<char> opp_probe("Opponent", opponent_symbol(), bgf::PlayerType::HUMAN);
-
-    if (sim_board.is_win(self_probe)) return 1000 - depth * 10;
-    if (sim_board.is_win(opp_probe)) return -1000 + depth * 10;
-    if (sim_board.is_draw(self_probe)) return 0;
-    if (depth >= MAX_DEPTH) return evaluate_board(sim_board);
-
-    if (is_maximizing) {
-        int best = std::numeric_limits<int>::min();
-        for (const auto& move : sim_board.get_valid_moves(this->symbol)) {
-            auto next_board = sim_board.clone();
-            if (next_board && next_board->update_board(move)) {
-                best = std::max(best, minimax(*next_board, depth + 1, false));
-            }
-        }
-        return (best == std::numeric_limits<int>::min()) ? evaluate_board(sim_board) : best;
-    } else {
-        int best = std::numeric_limits<int>::max();
-        for (const auto& move : sim_board.get_valid_moves(opponent_symbol())) {
-            auto next_board = sim_board.clone();
-            if (next_board && next_board->update_board(move)) {
-                best = std::min(best, minimax(*next_board, depth + 1, true));
-            }
-        }
-        return (best == std::numeric_limits<int>::max()) ? evaluate_board(sim_board) : best;
-    }
-}
-
-std::optional<bgf::Move<char>> InfinitySmartAI::choose_move() {
-    const bgf::Board<char>* board = this->get_board_ptr();
-    if (!board) return std::nullopt;
-
-    std::vector<bgf::Move<char>> candidates = board->get_valid_moves(this->symbol);
-    if (candidates.empty()) return std::nullopt;
-
-    int best_score = std::numeric_limits<int>::min();
-    std::optional<bgf::Move<char>> best_move = candidates.front();
-
-    for (const auto& move : candidates) {
-        auto next_board = board->clone();
-        if (next_board && next_board->update_board(move)) {
-            int score = minimax(*next_board, 0, false);
-            if (score > best_score) {
-                best_score = score;
-                best_move = move;
-            }
-        }
-    }
-
-    return best_move;
-}
-
 // ==================== InfinityTicTacToeConsoleUI ====================
 
 InfinityTicTacToeConsoleUI::InfinityTicTacToeConsoleUI()
@@ -189,17 +81,22 @@ InfinityTicTacToeConsoleUI::InfinityTicTacToeConsoleUI()
 std::array<std::shared_ptr<bgf::Player<char>>, 2> InfinityTicTacToeConsoleUI::setup_players() {
     auto create_player = [this](const std::string& label, char symbol) -> std::shared_ptr<bgf::Player<char>> {
         std::string name = prompt_player_name(label);
-        bgf::PlayerType type = prompt_player_type(label);
 
-        switch (type) {
-        case bgf::PlayerType::RANDOM:
-            return std::make_shared<bgf::RandomPlayer<char>>(name, symbol);
-        case bgf::PlayerType::AI:
-            return std::make_shared<InfinitySmartAI>(name, symbol);
-        case bgf::PlayerType::HUMAN:
-        default:
-            return std::make_shared<bgf::Player<char>>(name, symbol, bgf::PlayerType::HUMAN);
+        std::cout << "Choose " << label << " type:\n"
+                  << "1. Human\n"
+                  << "2. Random Computer\n> ";
+
+        int choice = 1;
+        while (!(std::cin >> choice) || (choice != 1 && choice != 2)) {
+            std::cin.clear();
+            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+            std::cout << "Invalid choice. Enter 1 or 2: ";
         }
+
+        if (choice == 2) {
+            return std::make_shared<bgf::RandomPlayer<char>>(name, symbol);
+        }
+        return std::make_shared<bgf::Player<char>>(name, symbol, bgf::PlayerType::HUMAN);
     };
 
     return {

@@ -27,19 +27,6 @@ public:
     std::vector<bgf::Move<char>> get_valid_moves(char symbol) const override;
 };
 
-class InfinitySmartAI : public bgf::Player<char> {
-private:
-    static constexpr int MAX_DEPTH = 4;
-
-    char opponent_symbol() const;
-    int evaluate_board(const bgf::Board<char>& sim_board) const;
-    int minimax(bgf::Board<char>& sim_board, int depth, bool is_maximizing) const;
-
-public:
-    InfinitySmartAI(std::string name, char symbol);
-    std::optional<bgf::Move<char>> choose_move() override;
-};
-
 class InfinityTicTacToeConsoleUI : public bgf::ConsoleUI<char> {
 public:
     InfinityTicTacToeConsoleUI();
