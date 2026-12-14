@@ -39,7 +39,7 @@ std::vector<std::pair<int, std::vector<std::pair<int, int>>>> get_all_diamond_li
                 bool has_prev = (prev_r >= 0 && prev_r < BOARD_SIZE &&
                                  prev_c >= 0 && prev_c < BOARD_SIZE &&
                                  is_diamond_cell(prev_r, prev_c));
-                if (has_prev) continue; // Start only from the beginning of a line
+                if (has_prev) continue; 
 
                 std::vector<std::pair<int, int>> segment;
                 int cur_r = r;
@@ -111,7 +111,6 @@ bool DiamondTicTacToeBoard::is_win(const bgf::Player<char>& player) const {
         }
     }
 
-    // Must simultaneously have a line of 3 and a line of 4 in DIFFERENT directions
     for (int d3 = 0; d3 < 4; ++d3) {
         if (!has_len_3_in_dir[d3]) continue;
         for (int d4 = 0; d4 < 4; ++d4) {
